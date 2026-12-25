@@ -1,0 +1,33 @@
+cff-version: 1.2.0
+message: "If you use this code or the calculator, please cite it as below."
+type: software
+title: "Analysis code and offline calculator for 30-day mortality and antibiotic timing in neonatal sepsis evaluations"
+version: "1.0.0"
+license: MIT
+repository-code: "https://github.com/Darwinxds/neonatal-sepsis-risk"
+abstract: "Analysis code, result tables and an offline web calculator for the manuscript 'Bedside prediction of 30-day mortality and antibiotic timing in neonatal sepsis evaluations: a calibrated open calculator and cohort analysis'. Research use only."
+keywords:
+  - neonatal sepsis
+  - neonatal intensive care
+  - time to antibiotics
+  - clinical prediction model
+  - clinical decision support
+authors:
+  - family-names: Ojha
+    given-names: Rahul
+    affiliation: "Department of Data Sciences, Centre of Biomedical Research, Lucknow, India"
+  - family-names: Srivastava
+    given-names: Mugdha
+    affiliation: "Department of Critical Care Medicine, Sanjay Gandhi Post Graduate Institute of Medical Sciences, Lucknow, India"
+  - family-names: Azim
+    given-names: Afzal
+    affiliation: "Department of Critical Care Medicine, Sanjay Gandhi Post Graduate Institute of Medical Sciences, Lucknow, India"
+  - family-names: Bhardwaj
+    given-names: Boddapati Kalyani
+    affiliation: "Department of Data Sciences, Centre of Biomedical Research, Lucknow, India"
+  - family-names: Yadav
+    given-names: Prabhaker
+    affiliation: "Department of Systems Biology, Centre of Biomedical Research, Lucknow, India; Academy of Scientific and Innovative Research (AcSIR), Ghaziabad, India"
+  - family-names: Gupta
+    given-names: Shishir K.
+    affiliation: "Department of Data Sciences, Centre of Biomedical Research, Lucknow, India; Academy of Scientific and Innovative Research (AcSIR), Ghaziabad, India"

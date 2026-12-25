@@ -52,6 +52,10 @@ Random seeds are fixed. In a rerun on Windows, logistic regression and the calcu
 
 The code is released under the MIT Licence (see `LICENSE`). The dataset keeps its own CC BY 4.0 licence.
 
+## Authors
+
+Rahul Ojha, Mugdha Srivastava, Afzal Azim, Boddapati Kalyani Bhardwaj, Prabhaker Yadav and Shishir K. Gupta. Affiliations are in `CITATION.cff`.
+
 ## Contact
 
 Shishir K. Gupta, Centre of Biomedical Research, Lucknow, India (shishir.gupta@cbmr.res.in)
