@@ -8,7 +8,9 @@ The study uses the public Neonatal Sepsis Registry from the Children's Hospital 
 
 ## Calculator
 
-Download [`analysis_codes/05_calculator/calculator.html`](analysis_codes/05_calculator/calculator.html) and open it in any browser. It works offline and needs no installation. The model and its limits are described in the [calculator README](analysis_codes/05_calculator/README.md).
+**Open it online: https://darwinxds.github.io/neonatal-sepsis-risk/**
+
+To use it offline, download [`analysis_codes/05_calculator/calculator.html`](analysis_codes/05_calculator/calculator.html) and open it in any browser. No installation is needed. The model and its limits are described in the [calculator README](analysis_codes/05_calculator/README.md).
 
 ## Contents
 
