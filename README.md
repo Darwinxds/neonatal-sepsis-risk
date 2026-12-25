@@ -10,7 +10,7 @@ The study uses the public Neonatal Sepsis Registry from the Children's Hospital 
 
 **Open it online: https://darwinxds.github.io/neonatal-sepsis-risk/**
 
-To use it offline, download [`analysis_codes/05_calculator/calculator.html`](analysis_codes/05_calculator/calculator.html) and open it in any browser. No installation is needed. The model and its limits are described in the [calculator README](analysis_codes/05_calculator/README.md).
+To use it offline, download [`analysis_codes/05_calculator/calculator.html`](analysis_codes/05_calculator/calculator.html) and open it in any browser. No installation is needed. Entered values are neither sent nor saved. The model and its limits are described in the [calculator README](analysis_codes/05_calculator/README.md).
 
 ## Contents
 
@@ -52,7 +52,7 @@ Random seeds are fixed. In a rerun on Windows, logistic regression and the calcu
 
 ## Licence
 
-The code is released under the MIT Licence (see `LICENSE`). The dataset keeps its own CC BY 4.0 licence.
+The code is released under the MIT Licence (see `LICENSE`). The dataset keeps its own CC BY 4.0 licence. The fonts embedded in the calculator are under the SIL Open Font License (`analysis_codes/05_calculator/FONT_LICENSES.txt`).
 
 ## Authors
 
