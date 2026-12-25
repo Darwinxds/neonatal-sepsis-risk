@@ -1,0 +1,17 @@
+Outcome,Characteristic,Reproduced,P,Published,n episodes,rho
+7-Day mortality,Time to antibiotics (per 30 min),1.20 [0.88-1.64],0.256,1.20 [0.88-1.65],127,0.087
+7-Day mortality,Gestational age (weeks),0.89 [0.77-1.02],0.095,0.89 [0.77-1.02],127,0.087
+7-Day mortality,Female sex,1.43 [0.36-5.70],0.612,1.42 [0.35-5.70],127,0.087
+14-Day mortality,Time to antibiotics (per 30 min),1.47 [1.15-1.87],0.002,1.47 [1.15-1.87],127,0.091
+14-Day mortality,Gestational age (weeks),0.96 [0.85-1.08],0.485,0.96 [0.85-1.08],127,0.091
+14-Day mortality,Female sex,0.91 [0.27-3.13],0.885,0.91 [0.26-3.13],127,0.091
+14-Day mortality,Congenital surgical disease,0.26 [0.03-2.26],0.222,0.26 [0.03-2.28],127,0.091
+30-Day mortality,Time to antibiotics (per 30 min),1.49 [1.14-1.95],0.004,1.47 [1.11-1.94],127,-0.264
+30-Day mortality,Gestational age (weeks),0.95 [0.86-1.06],0.352,0.95 [0.86-1.06],127,-0.264
+30-Day mortality,Female sex,0.98 [0.31-3.05],0.966,0.94 [0.30-2.96],127,-0.264
+30-Day mortality,Congenital surgical disease,0.21 [0.02-1.82],0.157,0.22 [0.03-1.88],127,-0.264
+Inotrope-free days,Time to antibiotics (per 30 min),0.91 [0.85-0.98],0.010,0.91 [0.84-0.98],127,0.254
+Inotrope-free days,Gestational age (weeks),1.01 [0.99-1.02],0.410,1.01 [0.99-1.02],127,0.254
+Inotrope-free days,Female sex,1.04 [0.91-1.18],0.593,1.04 [0.91-1.19],127,0.254
+Inotrope-free days,Congenital surgical disease,1.13 [0.99-1.30],0.071,1.13 [0.99-1.30],127,0.254
+Inotrope-free days,Central venous line,0.83 [0.68-1.02],0.072,0.83 [0.68-1.02],127,0.254

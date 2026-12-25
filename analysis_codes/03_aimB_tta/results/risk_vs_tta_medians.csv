@@ -1,0 +1,21 @@
+marker,level,episodes,median_tta,q1,q3
+30-day outcome,Died by 30 days,37,79,58,113
+30-day outcome,Survived,447,67,48,101
+All evaluations (whole registry),All,1946,68,49.25,102
+All evaluations by order priority,Not STAT,250,93.5,61,140.5
+All evaluations by order priority,STAT order,1696,65.5,49,97
+Antibiotic order priority,Not STAT,79,94,66,133
+Antibiotic order priority,STAT order,405,64,49,94
+Baseline-risk tertile,High,161,67,49,97
+Baseline-risk tertile,Low,162,70,47.5,107.5
+Baseline-risk tertile,Middle,161,66,51,100
+Central venous line at evaluation,Central line in place,391,66,49,96.5
+Central venous line at evaluation,No central line,93,78,54,126
+Culture status,Clinical sepsis,357,67,51,104
+Culture status,Culture-proven,127,64,46,97
+Inotropes at evaluation,No inotropes,429,70,51,105
+Inotropes at evaluation,On inotropes,55,58,43.5,84
+Intubation at evaluation,Intubated,349,66,51,97
+Intubation at evaluation,Not intubated,135,73,47,112.5
+Umbilical arterial line at evaluation,No umbilical arterial line,431,67,49.5,100
+Umbilical arterial line at evaluation,Umbilical arterial line,53,75,49,134

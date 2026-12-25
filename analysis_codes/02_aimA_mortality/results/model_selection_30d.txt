@@ -1,0 +1,4 @@
+Mean AUROC across repeats: LR 0.738, XGB 0.758 (difference +0.020).
+Calibration slope: LR 1.02, XGB 1.09.
+Rule: XGB preferred only if AUROC gain >= 0.02 and slope no further from 1.
+Selected model: LR (ridge logistic regression)

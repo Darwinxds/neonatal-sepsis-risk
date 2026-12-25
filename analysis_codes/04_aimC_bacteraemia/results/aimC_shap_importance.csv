@@ -1,0 +1,16 @@
+predictor,label,mean_abs_shap
+log_onset_age,Age at evaluation (log days),0.47913495
+central_line,Central venous line,0.37471268
+temp_max,Maximum temperature (°C),0.3282656
+ga_weeks,Gestational age at birth (weeks),0.19642717
+birth_weight_kg,Birth weight (kg),0.19251247
+intubated,Intubated,0.10552556
+cardiac,Congenital heart disease,0.030107098
+male,Male sex,0.027592577
+surgical,Congenital surgical disease,0.022733785
+nec,Prior NEC,0.022234756
+chronic_lung_disease,Chronic lung disease,0.0077489964
+umbilical_art_line,Umbilical arterial line,0.0060268836
+inotropes,On inotropes,0.0
+ecmo,ECMO,0.0
+ivh_or_shunt,IVH or VP shunt,0.0

@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NICU Sepsis Risk Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a clinical research tool, calm and exact
+   IDEA a bedside risk card: the facts recorded at the start of a sepsis work-up on the left, the estimate on the right
+   PICTURE the live estimate drawn large on a log risk ruler over the 1946 development episodes, with its uncertainty
+   COLOUR ice ground, deep ink, one hot pink for this baby's estimate; dark theme = same at night
+   TYPE Space Grotesk for figures and titles, Inter for text
+   LAYOUT laptop: inputs left, sticky result right; phone: title, result, inputs, with a slim sticky result bar */
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--panel:light-dark(#ffffff,#0c3242);--ink:light-dark(#06222e,#e6f5fa);--soft:light-dark(#3d5d6b,#a9c6d1);--rule:light-dark(#c3dde6,#1d4a5c);--acc:#ff2e7e;--acc2:light-dark(#0b6e8a,#6fd0ec);--up:light-dark(#c2185b,#ff7aa9);--down:light-dark(#0b6e8a,#6fd0ec)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em}
+h1{font-size:clamp(30px,4.2vw,46px);line-height:1.05;margin:0 0 10px;text-wrap:balance;font-weight:700}
+h2{font-size:22px;margin:0 0 10px;font-weight:700}
+.band{padding:clamp(22px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lead{max-width:68ch;margin:0;color:var(--soft)}
+.tag{display:inline-block;margin-top:12px;padding:4px 10px;border:1px solid var(--acc);color:var(--ink);border-radius:20px;font-size:13px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:clamp(16px,2.4vw,28px)}
+fieldset{border:0;margin:0 0 18px;padding:0}
+legend{font-weight:600;font-size:15px;margin-bottom:8px}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:12px}
+label.n{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--soft)}
+.unit{position:relative}
+.unit input{width:100%;font:16px Inter,sans-serif;padding:10px 46px 10px 12px;border:1px solid var(--rule);border-radius:9px;background:var(--bg);color:var(--ink);min-height:44px}
+.unit span{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--soft);pointer-events:none}
+input:focus-visible,button:focus-visible,.sw input:focus-visible+i{outline:3px solid var(--acc2);outline-offset:2px}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:9px;overflow:hidden}
+.seg button{font:15px Inter,sans-serif;min-height:44px;padding:0 18px;border:0;background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+.sws{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:6px 16px}
+.sw{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;font-size:15px}
+.sw input{position:absolute;opacity:0}
+.sw i{flex:none;width:42px;height:24px;border-radius:12px;background:var(--rule);position:relative;transition:background .15s}
+.sw i::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:var(--panel)}
+.sw input:checked+i{background:var(--acc2)}
+.sw input:checked+i::after{left:21px}
+.warn{color:var(--up);font-size:14px;min-height:1.2em;margin:6px 0 0}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.btn{font:15px Inter,sans-serif;min-height:44px;padding:0 14px;border:1px solid var(--rule);border-radius:9px;background:var(--bg);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--acc2)}
+.res{position:sticky;top:16px}
+.big{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.big .num{font-size:clamp(56px,8vw,96px);font-weight:700;line-height:1;color:var(--ink)}
+.big small{font-size:15px;color:var(--soft)}
+.sub{margin:6px 0 0;font-size:15px}
+.fig{position:relative;height:150px;margin:18px 0 6px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,sans-serif;fill:var(--soft);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.cap{font-size:13px;color:var(--soft);margin:0}
+.rows{margin:16px 0 0;padding:0;list-style:none}
+.rows li{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 4.2em;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--rule);font-size:14px}
+.bar{height:10px;position:relative}
+.bar::before{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;border-left:1px solid var(--rule)}
+.bar b{position:absolute;top:0;height:100%;border-radius:3px}
+.rows .x{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.note{background:var(--bg);border-radius:10px;padding:12px 14px;margin-top:16px;font-size:14px}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20em),1fr));gap:24px}
+.info p{margin:0 0 10px;font-size:15px}
+.mini{display:none}
+.dl{display:grid;grid-template-columns:minmax(0,0.9fr) minmax(0,1.1fr);gap:24px;align-items:start}
+.tta{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.tta input[type=range]{flex:1 1 14em;accent-color:var(--acc2);min-height:44px}
+.tta .unit{flex:0 0 9em}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.two div{background:var(--bg);border-radius:10px;padding:12px 14px}
+.two b{display:block;font-family:"Space Grotesk",sans-serif;font-size:30px;line-height:1.1}
+.two .k{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.dfig{position:relative;height:240px}
+.dfig svg{position:absolute;inset:0;width:100%;height:100%}
+@media(max-width:860px){.dl{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.res{position:static;order:-1}}
+@media(max-width:860px){.mini{display:flex;position:sticky;bottom:0;justify-content:space-between;align-items:center;gap:12px;padding:10px max(5vw,16px);background:var(--ink);color:var(--panel);font-size:15px;z-index:5}.mini b{font-family:"Space Grotesk",sans-serif;font-size:22px}}
+@media(prefers-reduced-motion:reduce){.sw i{transition:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Risk of death after a NICU sepsis evaluation</h1>
+  <p class="lead">Estimates the chance of death within 30 days from 14 facts known when a sepsis evaluation starts, and shows how that risk changes with the time to the first antibiotic dose. Built and internally validated on 1946 evaluations in 986 infants at a single US referral NICU (2014 to 2018).</p>
+  <span class="tag">Research tool, not for clinical decisions</span>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap grid">
+  <form class="panel" id="f" autocomplete="off">
+    <fieldset><legend>Infant</legend>
+      <div class="nums">
+        <label class="n">Gestational age at birth<span class="unit"><input id="ga" type="number" inputmode="decimal" min="22" max="44" step="1" value="34"><span>weeks</span></span></label>
+        <label class="n">Birth weight<span class="unit"><input id="bw" type="number" inputmode="numeric" min="300" max="5500" step="10" value="2040"><span>g</span></span></label>
+        <label class="n">Age at this evaluation<span class="unit"><input id="age" type="number" inputmode="numeric" min="0" max="730" step="1" value="44"><span>days</span></span></label>
+      </div>
+      <p class="warn" id="w" aria-live="polite"></p>
+      <div style="margin-top:4px"><span style="font-size:14px;color:var(--soft);margin-right:10px">Sex</span>
+        <span class="seg" role="group" aria-label="Sex"><button type="button" id="sexM" aria-pressed="true">Male</button><button type="button" id="sexF" aria-pressed="false">Female</button></span></div>
+    </fieldset>
+    <fieldset><legend>Support at the time of evaluation</legend><div class="sws" id="g1"></div></fieldset>
+    <fieldset><legend>Diagnosed before this evaluation</legend><div class="sws" id="g2"></div></fieldset>
+    <div class="acts">
+      <button type="button" class="btn" id="pr1">Example: extremely preterm, ventilated</button>
+      <button type="button" class="btn" id="pr2">Example: term, surgical</button>
+      <button type="button" class="btn" id="rst">Reset to typical</button>
+    </div>
+    <p class="cap" style="margin-top:8px">Examples are illustrative inputs, not real patients.</p>
+  </form>
+
+  <section class="panel res" aria-live="polite">
+    <p class="cap">Estimated risk of death within 30 days</p>
+    <div class="big"><span class="num" id="risk">-</span><small id="rng"></small></div>
+    <p class="sub" id="pct"></p>
+    <div class="fig" id="fig" role="img" aria-label="Risk ruler"><svg id="ruler"></svg></div>
+    <p class="cap">Log scale. Grey ticks: the 1946 development evaluations, one tick per 1%. Average risk 5.0%.</p>
+    <h2 style="margin-top:20px;font-size:18px">What moves this estimate</h2>
+    <p class="cap">Odds compared with a typical infant in the cohort (34 weeks, 2040 g, 44 days old, no support or prior diagnoses).</p>
+    <ul class="rows" id="rows"></ul>
+    <div class="note" id="cut"></div>
+    <div class="acts"><button type="button" class="btn" id="cp">Copy summary</button><span class="cap" id="cpok" style="align-self:center"></span></div>
+  </section>
+</div></main>
+
+<section class="band" style="padding-top:0" aria-labelledby="dh"><div class="wrap panel dl">
+  <div>
+    <h2 id="dh">Time to antibiotics</h2>
+    <p class="cap" style="margin-bottom:14px">Minutes from the order of the blood culture or antibiotic to the first antibiotic dose. It is known only after the dose is given, so it is not part of the risk above. Here it shows how the risk for this infant changes with delay, depending on what the evaluation finally shows.</p>
+    <div class="tta">
+      <input type="range" id="ttaR" min="0" max="240" step="5" value="60" aria-label="Time to antibiotics, minutes">
+      <span class="unit"><input id="tta" type="number" inputmode="numeric" min="0" max="600" step="5" value="60"><span>min</span></span>
+    </div>
+    <p class="warn" id="tw" aria-live="polite"></p>
+    <div class="two" aria-live="polite">
+      <div><span class="k" style="background:var(--up)"></span>If culture-proven sepsis<b id="dcp">-</b><span class="cap" id="dcpr"></span></div>
+      <div><span class="k" style="background:var(--acc2)"></span>If clinical sepsis<b id="dcs">-</b><span class="cap" id="dcsr"></span></div>
+    </div>
+    <div class="note" id="dnote"></div>
+  </div>
+  <div>
+    <div class="dfig" style="height:260px" role="img" aria-label="Risk of death against time to antibiotics"><svg id="dchart"></svg></div>
+    <p class="cap">Estimated 30-day risk for this infant against time to antibiotics, with 95% confidence bands. Dotted line: the delay entered. Shaded zone: the middle half of delays in the development data.</p>
+  </div>
+</div></section>
+
+<section class="band" style="background:var(--panel)"><div class="wrap info">
+  <div><h2>How it works</h2>
+    <p>Ridge (penalized) logistic regression with restricted cubic splines for gestational age, birth weight and age at evaluation. Maximum temperature was left out because the daily maximum may include readings taken after the evaluation started; leaving it out did not change performance.</p>
+    <p>The range shown under the estimate is the spread of predictions from 200 refits of the model to bootstrap samples of infants: it reflects how precisely the model is estimated, not how certain any one outcome is.</p></div>
+  <div><h2>How well it works</h2>
+    <p id="perf"></p>
+    <p>Validated internally only (cross-validation grouped by infant, and holding out each study year in turn). Death rates fell over the study years as care improved, so absolute risks may run high for a unit with lower mortality. It has not been tested in any other hospital.</p></div>
+  <div><h2>What it is not</h2>
+    <p>It does not say whether a baby has an infection, and it must never be used to delay or withhold antibiotics. In the same data, among infants with culture-proven bloodstream infection, each 30-minute delay in the first dose was associated with about 1.5 times higher odds of death.</p>
+    <p>Data: Neonatal Sepsis Registry, Children's Hospital of Philadelphia (Ostapenko et al., Data in Brief 2019; Schmatz et al., J Pediatr 2020). Model and code: neo_sepsis reanalysis, 2026.</p></div>
+</div></section>
+
+<div class="mini" aria-hidden="true"><span>30-day risk</span><b id="mini">-</b></div>
+
+<script type="application/json" id="model">__MODEL_JSON__</script>
+<script id="core">
+/* Core arithmetic, kept separate so it can be tested outside the browser (test_calculator.js).
+   Reproduces the scikit-learn pipeline: restricted cubic spline -> standardize -> logistic. */
+var NeoRisk = function (M) {
+  function rcs(x, t) {                       // Harrell restricted cubic spline, 3 knots
+    var p3 = function (u) { return u > 0 ? u * u * u : 0; };
+    var nl = (p3(x - t[0]) - p3(x - t[1]) * (t[2] - t[0]) / (t[2] - t[1]) + p3(x - t[2]) * (t[1] - t[0]) / (t[2] - t[1])) / ((t[2] - t[0]) * (t[2] - t[0]));
+    return [x, nl];
+  }
+  function lp(v, P) {                        // linear predictor (log-odds) for inputs v with parameter set P
+    var f = [];
+    M.continuous.forEach(function (c, j) { f = f.concat(rcs(v[c], P.knots[j])); });
+    M.binary.forEach(function (b) { f.push(v[b]); });
+    var s = P.intercept;
+    for (var i = 0; i < f.length; i++) s += P.coef[i] * (f[i] - P.mean[i]) / P.sd[i];
+    return s;
+  }
+  var inv = function (z) { return 1 / (1 + Math.exp(-z)); };
+  function q(a, p) { var s = a.slice().sort(function (x, y) { return x - y; }); var i = (s.length - 1) * p, lo = Math.floor(i), hi = Math.ceil(i); return s[lo] + (s[hi] - s[lo]) * (i - lo); }
+  return {
+    risk: function (v) { return inv(lp(v, M.final)); },
+    range: function (v) { var r = M.bootstrap.map(function (P) { return inv(lp(v, P)); }); return [q(r, 0.025), q(r, 0.975)]; },
+    oddsVsRef: function (v) {                // odds multiplier of each predictor vs the reference infant
+      var ref = {}; M.continuous.forEach(function (c) { ref[c] = M.reference[c]; }); M.binary.forEach(function (b) { ref[b] = 0; });
+      var base = lp(ref, M.final), out = [];
+      M.continuous.concat(M.binary).forEach(function (k) { var w = Object.assign({}, ref); w[k] = v[k]; out.push({ key: k, mult: Math.exp(lp(w, M.final) - base) }); });
+      return out;
+    },
+    delay: function (p0, cp, tta) {         // risk if the infant proves culture-proven (cp=1) or clinical sepsis (cp=0)
+      var D = M.delay, d = (tta - D.centre_min) / 30, pc = Math.min(Math.max(p0, 1e-6), 1 - 1e-6);
+      var x = [1, Math.log(pc / (1 - pc)), cp, d, cp * d], z = 0, v = 0;
+      for (var i = 0; i < 5; i++) { z += D.coef[i] * x[i]; for (var j = 0; j < 5; j++) v += x[i] * D.vcov[i][j] * x[j]; }
+      var s = Math.sqrt(v);
+      return { p: inv(z), lo: inv(z - 1.96 * s), hi: inv(z + 1.96 * s) };
+    },
+    percentile: function (p) {               // share of development episodes with lower cross-fitted risk
+      var a = M.cohort_risk_percentiles; if (p <= a[0]) return 0; if (p >= a[100]) return 100;
+      for (var k = 0; k < 100; k++) if (p < a[k + 1]) return k + (p - a[k]) / (a[k + 1] - a[k]);
+      return 100;
+    }
+  };
+};
+if (typeof module !== "undefined") module.exports = NeoRisk;
+</script>
+<script>
+{
+  const M = JSON.parse(document.getElementById("model").textContent);
+  const R = NeoRisk(M);
+  const $ = id => document.getElementById(id);
+  const SUPPORT = ["intubated", "inotropes", "central_line", "umbilical_art_line", "ecmo"];
+  const HISTORY = ["nec", "chronic_lung_disease", "cardiac", "surgical", "ivh_or_shunt"];
+  const sw = k => `<label class="sw"><input type="checkbox" id="b_${k}"><i></i>${M.labels[k]}</label>`;
+  $("g1").innerHTML = SUPPORT.map(sw).join("");
+  $("g2").innerHTML = HISTORY.map(sw).join("");
+  const TYPICAL = { ga: 34, bw: 2040, age: 44, male: 1, on: [] };
+  const PRESETS = { pr1: { ga: 25, bw: 720, age: 18, male: 1, on: ["intubated", "central_line", "umbilical_art_line"] },
+                    pr2: { ga: 39, bw: 3300, age: 9, male: 0, on: ["central_line", "surgical"] } };
+  let male = 1;
+
+  const fmt = p => (p < 0.01 ? (100 * p).toFixed(1) : (100 * p).toFixed(p < 0.1 ? 1 : 0)) + "%";
+  function setSex(m) { male = m; $("sexM").setAttribute("aria-pressed", m === 1); $("sexF").setAttribute("aria-pressed", m === 0); update(); }
+  function apply(p) { $("ga").value = p.ga; $("bw").value = p.bw; $("age").value = p.age;
+    SUPPORT.concat(HISTORY).forEach(k => { $("b_" + k).checked = p.on.includes(k); }); setSex(p.male); }
+  function read() {
+    const v = { ga_weeks: +$("ga").value, birth_weight_kg: +$("bw").value / 1000, log_onset_age: Math.log(+$("age").value + 1), male };
+    SUPPORT.concat(HISTORY).forEach(k => { v[k] = $("b_" + k).checked ? 1 : 0; });
+    return v;
+  }
+  function warnings(v) {
+    const w = [], r = M.ranges;
+    if (!(v.ga_weeks >= r.ga_weeks[0] && v.ga_weeks <= r.ga_weeks[1])) w.push("gestational age");
+    if (!(v.birth_weight_kg >= r.birth_weight_kg[0] && v.birth_weight_kg <= r.birth_weight_kg[1])) w.push("birth weight");
+    if (!(v.log_onset_age >= r.log_onset_age[0] && v.log_onset_age <= r.log_onset_age[1])) w.push("age");
+    return w.length ? `Outside the range of most development data (${w.join(", ")}): treat the estimate with extra caution.` : "";
+  }
+
+  function ruler(p, lo, hi) {
+    const s = $("ruler"), W = s.clientWidth, H = s.clientHeight, L = 12, Rm = 12, a = Math.log(0.002), b = Math.log(0.6);
+    const X = q => L + (Math.log(Math.min(Math.max(q, 0.002), 0.6)) - a) / (b - a) * (W - L - Rm);
+    const base = H - 34, ticks = [0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5].filter((t, i) => W > 520 || i % 2 === 0 || t === 0.05);
+    let h = M.cohort_risk_percentiles.map(q => `<line x1="${X(q)}" x2="${X(q)}" y1="${base - 26}" y2="${base}" stroke="currentColor" opacity=".28"/>`).join("");
+    h += `<line x1="${L}" x2="${W - Rm}" y1="${base}" y2="${base}" stroke="currentColor" opacity=".5"/>`;
+    h += ticks.map(t => `<line x1="${X(t)}" x2="${X(t)}" y1="${base}" y2="${base + 5}" stroke="currentColor" opacity=".6"/><text x="${X(t)}" y="${base + 20}" text-anchor="middle">${t * 100}%</text>`).join("");
+    h += `<line x1="${X(0.0498)}" x2="${X(0.0498)}" y1="${base - 40}" y2="${base}" stroke="currentColor" stroke-dasharray="3 3" opacity=".7"/>`;
+    h += `<rect x="${X(lo)}" y="${base - 58}" width="${Math.max(X(hi) - X(lo), 2)}" height="12" rx="6" fill="#ff2e7e" opacity=".3"/>`;
+    h += `<circle cx="${X(p)}" cy="${base - 52}" r="8" fill="#ff2e7e" stroke="var(--panel)" stroke-width="3"/>`;
+    const tx = Math.min(Math.max(X(p), 60), W - 60);
+    h += `<text x="${tx}" y="${base - 72}" text-anchor="middle" style="fill:var(--ink);font-weight:600">This infant ${fmt(p)}</text>`;
+    s.style.color = getComputedStyle(document.body).color;
+    s.innerHTML = h;
+  }
+
+  function delayChart(p0, t) {
+    const s = $("dchart"), W = s.clientWidth, H = s.clientHeight, L = 62, Rm = 108, T = 12, B = 44;
+    const D = M.delay, tmax = 240, xs = [];
+    for (let m = 0; m <= tmax; m += 5) xs.push(m);
+    const cp = xs.map(m => R.delay(p0, 1, m)), cs = xs.map(m => R.delay(p0, 0, m));
+    const top = Math.max(0.05, ...cp.map(r => r.hi), ...cs.map(r => r.hi)) * 1.05;
+    const X = m => L + m / tmax * (W - L - Rm), Y = q => T + (1 - q / top) * (H - T - B);
+    const step = top > 0.5 ? 0.2 : top > 0.25 ? 0.1 : top > 0.1 ? 0.05 : 0.02;
+    let h = `<rect x="${X(D.tta_q1)}" y="${T}" width="${X(D.tta_q3) - X(D.tta_q1)}" height="${H - T - B}" fill="currentColor" opacity=".06"/>`;
+    for (let q = 0; q <= top + 1e-9; q += step) h += `<line x1="${L}" x2="${W - Rm}" y1="${Y(q)}" y2="${Y(q)}" stroke="currentColor" opacity=".12"/><text x="${L - 8}" y="${Y(q) + 4}" text-anchor="end">${Math.round(q * 100)}%</text>`;
+    [0, 60, 120, 180, 240].forEach(m => { h += `<text x="${X(m)}" y="${H - B + 18}" text-anchor="middle">${m}</text>`; });
+    h += `<text x="${(L + W - Rm) / 2}" y="${H - 4}" text-anchor="middle">Time to antibiotics (minutes)</text>`;
+    const yc = (T + H - B) / 2;
+    h += `<text x="14" y="${yc}" text-anchor="middle" transform="rotate(-90 14 ${yc})">30-day risk of death</text>`;
+    const band = (rs, col) => `<path d="M${xs.map((m, i) => `${X(m)},${Y(rs[i].hi)}`).join("L")}L${xs.slice().reverse().map((m, i) => `${X(m)},${Y(rs[rs.length - 1 - i].lo)}`).join("L")}Z" fill="${col}" opacity=".16"/>`;
+    const line = (rs, col) => `<path d="M${xs.map((m, i) => `${X(m)},${Y(rs[i].p)}`).join("L")}" fill="none" stroke="${col}" stroke-width="2"/>`;
+    const up = getComputedStyle(document.documentElement).getPropertyValue("--up").trim() || "#c2185b";
+    const tl = getComputedStyle(document.documentElement).getPropertyValue("--acc2").trim() || "#0b6e8a";
+    h += band(cs, tl) + band(cp, up) + line(cs, tl) + line(cp, up);
+    const tc = Math.min(Math.max(t, 0), tmax);
+    h += `<line x1="${X(tc)}" x2="${X(tc)}" y1="${T}" y2="${H - B}" stroke="currentColor" stroke-dasharray="2 3" opacity=".7"/>`;
+    const a = R.delay(p0, 1, tc), b = R.delay(p0, 0, tc);
+    h += `<circle cx="${X(tc)}" cy="${Y(a.p)}" r="5" fill="${up}" stroke="var(--panel)" stroke-width="2"/><circle cx="${X(tc)}" cy="${Y(b.p)}" r="5" fill="${tl}" stroke="var(--panel)" stroke-width="2"/>`;
+    let ya = Y(cp[cp.length - 1].p), yb = Y(cs[cs.length - 1].p);
+    if (Math.abs(ya - yb) < 16) { if (ya < yb) { ya -= 8; yb += 8; } else { ya += 8; yb -= 8; } }
+    h += `<text x="${W - Rm + 6}" y="${ya + 4}" style="fill:var(--ink)">Culture-proven</text><text x="${W - Rm + 6}" y="${yb + 4}" style="fill:var(--ink)">Clinical</text>`;
+    s.style.color = getComputedStyle(document.body).color;
+    s.innerHTML = h;
+  }
+
+  let lastDelay = null;
+  function delayUpdate() {
+    if (!last) return;
+    const D = M.delay, t = +$("tta").value;
+    if (!isFinite(t) || t < 0) { $("tw").textContent = "Enter the time to antibiotics in minutes."; return; }
+    const a = R.delay(last.p, 1, t), b = R.delay(last.p, 0, t);
+    lastDelay = { t, a, b };
+    $("dcp").textContent = fmt(a.p); $("dcpr").textContent = `95% CI ${fmt(a.lo)} to ${fmt(a.hi)}`;
+    $("dcs").textContent = fmt(b.p); $("dcsr").textContent = `95% CI ${fmt(b.lo)} to ${fmt(b.hi)}`;
+    $("tw").textContent = t < D.tta_p01 || t > D.tta_p99 ? `Outside the delays seen in most development data (${Math.round(D.tta_p01)} to ${Math.round(D.tta_p99)} minutes): the estimate is an extrapolation.` : "";
+    const f = (o) => `${o.OR.toFixed(2)} (95% CI ${o.low.toFixed(2)} to ${o.high.toFixed(2)})`;
+    $("dnote").textContent = `Each 30-minute delay was associated with odds of death multiplied by ${f(D.or_cp)} in culture-proven sepsis and ${f(D.or_cs)} in clinical sepsis (${D.n_episodes} treated episodes, ${D.n_infants} infants). These are associations, not proof that delay causes death, and culture results are not known when antibiotics are started. Never use this to justify waiting.`;
+    delayChart(last.p, t);
+  }
+  const syncT = (src, dst) => { $(dst).value = $(src).value; delayUpdate(); };
+  $("ttaR").addEventListener("input", () => syncT("ttaR", "tta"));
+  $("tta").addEventListener("input", () => { $("ttaR").value = Math.min(240, +$("tta").value || 0); delayUpdate(); });
+
+  let last = null;
+  function update() {
+    const v = read();
+    if ([v.ga_weeks, v.birth_weight_kg, v.log_onset_age].some(x => !isFinite(x))) { $("w").textContent = "Enter gestational age, birth weight and age."; return; }
+    const p = R.risk(v), [lo, hi] = R.range(v), pc = R.percentile(p);
+    last = { v, p, lo, hi, pc };
+    $("risk").textContent = fmt(p); $("mini").textContent = fmt(p);
+    $("rng").textContent = `range ${fmt(lo)} to ${fmt(hi)}`;
+    $("pct").textContent = `Higher than ${Math.round(pc)}% of the evaluations used to build the model; the average risk was 5.0%.`;
+    $("w").textContent = warnings(v);
+    ruler(p, lo, hi);
+    const rows = R.oddsVsRef(v).filter(r => Math.abs(Math.log(r.mult)) > 0.02).sort((x, y) => Math.abs(Math.log(y.mult)) - Math.abs(Math.log(x.mult)));
+    const maxL = Math.log(6);
+    $("rows").innerHTML = rows.length ? rows.map(r => {
+      const l = Math.max(-maxL, Math.min(maxL, Math.log(r.mult))), w = Math.abs(l) / maxL * 50;
+      const st = l >= 0 ? `left:50%;width:${w}%;background:var(--up)` : `right:50%;width:${w}%;background:var(--down)`;
+      const name = M.labels[r.key].replace(" (log days)", "");
+      return `<li><span>${name}</span><span class="bar"><b style="${st}"></b></span><span class="x">x ${r.mult.toFixed(2)}</span></li>`;
+    }).join("") : `<li><span>No factor differs from the typical infant</span><span></span><span></span></li>`;
+    const t5 = M.thresholds[0], t10 = M.thresholds[1];
+    $("cut").textContent = `For context: in the development data, ${Math.round(t5["flagged %"])}% of evaluations had an estimate of 5% or more; they included ${Math.round(100 * t5.sensitivity)}% of the deaths, and about 1 in ${Math.round(1 / t5.PPV)} of them died. At 10% or more: ${Math.round(t10["flagged %"])}% of evaluations, ${Math.round(100 * t10.sensitivity)}% of deaths, about 1 in ${Math.round(1 / t10.PPV)} died.`;
+    try { localStorage.setItem("neoRisk", JSON.stringify({ ga: $("ga").value, bw: $("bw").value, age: $("age").value, male, on: SUPPORT.concat(HISTORY).filter(k => $("b_" + k).checked) })); } catch (e) {}
+    delayUpdate();
+  }
+
+  const P = M.performance;
+  $("perf").textContent = `Cross-validated AUROC ${P.AUROC.toFixed(2)} (how well it ranks infants who died above those who survived; 0.5 is chance, 1 is perfect). Calibration slope ${P.slope.toFixed(2)} and intercept ${P.intercept.toFixed(2)} (ideal 1 and 0): predicted risks matched observed death rates. Development data: ${P.n_episodes} evaluations, ${P.n_deaths} deaths within 30 days, ${P.n_infants} infants.`;
+
+  $("f").addEventListener("input", update);
+  $("f").addEventListener("submit", e => e.preventDefault());
+  $("sexM").addEventListener("click", () => setSex(1));
+  $("sexF").addEventListener("click", () => setSex(0));
+  $("pr1").addEventListener("click", () => apply(PRESETS.pr1));
+  $("pr2").addEventListener("click", () => apply(PRESETS.pr2));
+  $("rst").addEventListener("click", () => apply(TYPICAL));
+  $("cp").addEventListener("click", () => {
+    if (!last) return;
+    const on = SUPPORT.concat(HISTORY).filter(k => last.v[k]).map(k => M.labels[k].toLowerCase());
+    const txt = `NICU sepsis evaluation, 30-day risk of death: ${fmt(last.p)} (bootstrap range ${fmt(last.lo)} to ${fmt(last.hi)}). Inputs: ${$("ga").value} weeks, ${$("bw").value} g, ${$("age").value} days old, ${male ? "male" : "female"}; ${on.length ? on.join(", ") : "no support or prior diagnoses"}. ${lastDelay ? ` At a time to antibiotics of ${lastDelay.t} minutes: ${fmt(lastDelay.a.p)} if culture-proven sepsis, ${fmt(lastDelay.b.p)} if clinical sepsis (associations, not causal).` : ""} Research model, internally validated only; not for clinical decisions.`;
+    navigator.clipboard.writeText(txt).then(() => { $("cpok").textContent = "Copied"; }, () => { $("cpok").textContent = "Copy not allowed here"; });
+  });
+  const fig = $("fig"); const ro = new ResizeObserver(() => { if (last) ruler(last.p, last.lo, last.hi); }); ro.observe(fig);
+  const ro2 = new ResizeObserver(() => { if (lastDelay) delayChart(last.p, lastDelay.t); }); ro2.observe($("dchart").parentNode);
+
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem("neoRisk")); } catch (e) {}
+  apply(saved && saved.on ? { ga: saved.ga, bw: saved.bw, age: saved.age, male: saved.male, on: saved.on } : PRESETS.pr1);
+}
+</script>
+</body>
+</html>

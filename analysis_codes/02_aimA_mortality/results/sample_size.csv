@@ -1,0 +1,4 @@
+criterion,required n,available n,events available,parameters,prevalence,anticipated R2cs,max R2cs
+1: shrinkage >= 0.90,3390,1946,97,19,0.0498,0.0491,0.3271
+2: R2 optimism <= 0.05,1124,1946,97,19,0.0498,0.0491,0.3271
+3: overall risk +/- 0.05,73,1946,97,19,0.0498,0.0491,0.3271

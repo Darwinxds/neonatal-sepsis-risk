@@ -1,0 +1,7 @@
+cohort,sex,episodes,infants,deaths_30d,mortality_pct,median_tta,q1_tta,q3_tta
+Full,female,824,413,43,5.2,70,50,103
+Full,male,1122,573,54,4.8,67,49,101
+Culture-proven,female,60,52,8,13.3,72.5,48.5,119.5
+Culture-proven,male,67,60,7,10.4,61,45,88.5
+Extended,female,217,143,14,6.5,70,49,103
+Extended,male,267,205,23,8.6,64,51,100

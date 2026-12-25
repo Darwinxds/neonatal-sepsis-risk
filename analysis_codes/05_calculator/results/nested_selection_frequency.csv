@@ -1,0 +1,12 @@
+variable,share_of_folds
+intubated,1.0
+inotropes,1.0
+surgical,1.0
+central_line,0.88
+cardiac,0.08
+ecmo,0.08
+umbilical_art_line,0.08
+chronic_lung_disease,0.04
+male,0.0
+nec,0.0
+ivh_or_shunt,0.0

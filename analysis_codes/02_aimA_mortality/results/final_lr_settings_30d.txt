@@ -1,0 +1,6 @@
+Ridge penalty C = 0.1 (tuned by 3-fold grouped CV on log loss)
+Bootstrap refits used for CIs: 200
+Knots for ga_weeks: [24.0, 34.0, 39.0]
+Knots for birth_weight_kg: [0.62, 2.07, 3.43]
+Knots for log_onset_age: [0.0, 3.807, 5.139]
+Knots for temp_max: [36.8, 37.3, 38.6]

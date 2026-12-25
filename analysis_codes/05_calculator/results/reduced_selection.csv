@@ -1,0 +1,16 @@
+variable,OR,ci_low,ci_high,kept,type,reason
+intubated,3.906897748386415,2.37909085075296,5.818821540773704,True,yes/no,95% CI excludes 1
+inotropes,3.840189380614197,2.3663488281871627,6.266247602887609,True,yes/no,95% CI excludes 1
+central_line,1.9179088231300565,1.2539740336298486,3.3577208709760864,True,yes/no,95% CI excludes 1
+umbilical_art_line,1.5028591755790843,0.8082688229793327,2.827993232843196,False,yes/no,95% CI includes 1
+cardiac,1.4460277954111522,0.7984368377658981,2.2281804461874595,False,yes/no,95% CI includes 1
+ivh_or_shunt,1.0520652146349745,0.6133722081025662,1.7309551579140323,False,yes/no,95% CI includes 1
+nec,1.0510248357796097,0.6230091410144492,1.7138899726121628,False,yes/no,95% CI includes 1
+male,0.9989556727881902,0.6484542313971307,1.5112726819163669,False,yes/no,95% CI includes 1
+chronic_lung_disease,0.8318444375944358,0.5448514184310511,1.2800079947903296,False,yes/no,95% CI includes 1
+ecmo,0.5455472476162235,0.1617679382925806,1.3298351399637156,False,yes/no,95% CI includes 1
+surgical,0.4087846411896778,0.2420643611135485,0.6667751140281647,True,yes/no,95% CI excludes 1
+birth_weight_kg,,,,False,continuous,95% CI includes 1
+ga_weeks,,,,False,continuous,95% CI includes 1
+log_onset_age,,,,False,continuous,95% CI includes 1
+temp_max,,,,False,continuous,excluded: daily maximum may postdate the evaluation
